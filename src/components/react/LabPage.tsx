@@ -4,7 +4,8 @@ import type { Idea, LabOffspring } from '../../lib/schemas';
 import { $allIdeas, initializeStore } from '../../stores/ideas';
 import { $labOffspring, loadLab, addOffspringBatch, clearLab, sortOffspringByFitness } from '../../stores/lab';
 import { generateOffspring } from '../../lib/genetics';
-import { loadVocabulary, decodeConcepts, generateOffspringText } from '../../lib/concept-vocabulary';
+import { loadVocabulary, decodeConcepts } from '../../lib/concept-vocabulary';
+import { preloadTextGenerator, generateIdeaTexts } from '../../lib/text-generator';
 import type { ConceptEntry } from '../../lib/schemas';
 import LabParentSelector from './LabParentSelector';
 import LabOffspringCard from './LabOffspringCard';
@@ -33,6 +34,7 @@ export default function LabPage({ ideas, vocabulary }: Props) {
   useEffect(() => {
     initializeStore(ideas);
     loadLab();
+    preloadTextGenerator();
   }, [ideas]);
 
   // Pre-select parents from URL params (e.g. navigating from graph breed mode)
@@ -61,8 +63,8 @@ export default function LabPage({ ideas, vocabulary }: Props) {
     if (!parentA || !parentB) return;
     setBreeding(true);
 
-    // Use setTimeout to allow UI to update
-    setTimeout(() => {
+    // Use setTimeout to allow UI to update, then run async generation
+    setTimeout(async () => {
       const vocab = loadVocabulary(vocabulary);
       const results = generateOffspring(parentA.embedding, parentB.embedding, {
         count,
@@ -71,23 +73,29 @@ export default function LabPage({ ideas, vocabulary }: Props) {
       });
 
       const now = new Date().toISOString();
-      const batch: LabOffspring[] = results.map((r, i) => {
-        const concepts = decodeConcepts(r.embedding, vocab);
-        const text = generateOffspringText(concepts, parentA, parentB);
-        return {
-          id: `offspring-${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${i}`,
-          parentA: parentA.id,
-          parentB: parentB.id,
-          embedding: r.embedding,
-          decodedConcepts: concepts,
-          suggestedTitle: text.title,
-          suggestedDescription: text.description,
-          crossoverWeights: r.crossoverWeights,
-          mutationStrength: r.mutationStrength,
-          generation: 1,
-          createdAt: now,
-        };
-      });
+      const offspringData = results.map((r) => ({
+        ...r,
+        concepts: decodeConcepts(r.embedding, vocab),
+      }));
+
+      // Generate titles/descriptions via Flan-T5 (parallel)
+      const texts = await Promise.all(
+        offspringData.map((o) => generateIdeaTexts(o.concepts, parentA, parentB)),
+      );
+
+      const batch: LabOffspring[] = offspringData.map((o, i) => ({
+        id: `offspring-${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${i}`,
+        parentA: parentA.id,
+        parentB: parentB.id,
+        embedding: o.embedding,
+        decodedConcepts: o.concepts,
+        suggestedTitle: texts[i].title,
+        suggestedDescription: texts[i].description,
+        crossoverWeights: o.crossoverWeights,
+        mutationStrength: o.mutationStrength,
+        generation: 1,
+        createdAt: now,
+      }));
 
       addOffspringBatch(batch);
       setBreeding(false);

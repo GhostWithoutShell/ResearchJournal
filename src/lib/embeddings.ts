@@ -17,7 +17,7 @@ async function getEmbeddingPipeline() {
     try {
       const { pipeline: createPipeline } = await import(
         // @ts-ignore - dynamic import for browser
-        'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0'
+        'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1'
       );
       pipeline = await createPipeline(
         'feature-extraction',

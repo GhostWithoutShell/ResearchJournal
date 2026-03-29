@@ -9,14 +9,14 @@ After crossover, offspring get mechanical template-based titles like `"Anomaly D
 
 ## Solution
 
-Use `Xenova/flan-t5-small` (~300MB, ONNX, Apache 2.0) via Transformers.js `text2text-generation` pipeline to generate natural-sounding titles and descriptions for offspring. The model runs in the browser, no backend needed.
+Use `Xenova/flan-t5-base` (~900MB, ONNX, Apache 2.0) via Transformers.js `text2text-generation` pipeline to generate natural-sounding titles and descriptions for offspring. The model runs in the browser, no backend needed.
 
 ## Architecture
 
 ### New module: `src/lib/text-generator.ts`
 
 Responsibilities:
-- Lazy-load `text2text-generation` pipeline with `Xenova/flan-t5-small`
+- Lazy-load `text2text-generation` pipeline with `Xenova/flan-t5-base`
 - Export `preloadTextGenerator()` — starts loading the model, returns a promise
 - Export `generateIdeaTexts(concepts, parentA, parentB)` — returns `{ title, description }`
 - Fallback: if model fails to load, delegates to existing `generateOffspringText()` from `concept-vocabulary.ts`

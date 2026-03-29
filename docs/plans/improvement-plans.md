@@ -44,6 +44,21 @@
 
 **Комбинация 3 + 4:** paper titles делают выход осмысленным, 3-parent crossover делает вход разнообразным. По отдельности каждое решает только половину проблемы.
 
+### 5. Vocabulary нерелевантность — decoded concepts не соответствуют тематике родителей
+
+**Проблема:** При скрещивании идей о ML и аудио (напр. "Reverse Engineering Recommendation Algorithms" × "KAN Models for City Ambient Sound Analysis") decoded concepts выдают нерелевантные термины: `Hubble telescope`, `space debris`, `gravitational lensing`, `cell signaling`. Vocabulary содержит ~267 entries из разных доменов, и cosine similarity в 384-мерном пространстве находит ближайшие по вектору, но не по смыслу в контексте родителей.
+
+**Корневая причина:** Vocabulary слишком широкий и неспецифичный. Crossover + mutation создают embedding, который оказывается ближе к астрофизическим/биологическим терминам чем к ML/audio — потому что vocabulary не покрывает релевантные области достаточно плотно.
+
+**Возможные решения:**
+1. **Paper titles как vocabulary** (план #3) — заменить абстрактные dictionary terms на реальные названия статей из Semantic Scholar/arXiv по релевантным тематикам. Плотнее покроет ML, NLP, audio, signal processing.
+2. **Контекстная фильтрация** — при decoding учитывать тематику родителей: фильтровать vocabulary entries по similarity к родителям перед поиском ближайших к offspring.
+3. **Тематические кластеры** — разбить vocabulary на тематические группы, при decoding ограничиваться кластерами родителей.
+
+**Связь:** Решение #1 (paper titles) одновременно решает и эту проблему и план #3. Это приоритетный следующий шаг.
+
+**Оценка:** Входит в план #3 (~2-3 часа)
+
 ## Отложено
 
 ### Novelty Search

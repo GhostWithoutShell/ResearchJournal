@@ -4,7 +4,7 @@ import type { Idea, LabOffspring } from '../../lib/schemas';
 import { $allIdeas, initializeStore } from '../../stores/ideas';
 import { $labOffspring, loadLab, addOffspringBatch, clearLab, sortOffspringByFitness } from '../../stores/lab';
 import { generateOffspring } from '../../lib/genetics';
-import { loadVocabulary, decodeConcepts } from '../../lib/concept-vocabulary';
+import { decodeConcepts } from '../../lib/concept-vocabulary';
 import { preloadTextGenerator, generateIdeaTexts } from '../../lib/text-generator';
 import type { ConceptEntry } from '../../lib/schemas';
 import LabParentSelector from './LabParentSelector';
@@ -16,9 +16,10 @@ const BLOCK_LABELS = ['Palette', 'Shapes', 'Pattern', 'Composition', 'Rhythm', '
 interface Props {
   ideas: Idea[];
   vocabulary: ConceptEntry[];
+  vocabularyPapers: ConceptEntry[];
 }
 
-export default function LabPage({ ideas, vocabulary }: Props) {
+export default function LabPage({ ideas, vocabulary, vocabularyPapers }: Props) {
   const allIdeas = useStore($allIdeas);
   const offspring = useStore($labOffspring);
 
@@ -30,6 +31,7 @@ export default function LabPage({ ideas, vocabulary }: Props) {
   const [breeding, setBreeding] = useState(false);
   const [sortMode, setSortMode] = useState<'newest' | 'fitness'>('newest');
   const [tournamentMode, setTournamentMode] = useState(false);
+  const [vocabSource, setVocabSource] = useState<'dictionary' | 'papers'>('dictionary');
 
   useEffect(() => {
     initializeStore(ideas);
@@ -65,7 +67,7 @@ export default function LabPage({ ideas, vocabulary }: Props) {
 
     // Use setTimeout to allow UI to update, then run async generation
     setTimeout(async () => {
-      const vocab = loadVocabulary(vocabulary);
+      const selectedVocab = vocabSource === 'papers' && vocabularyPapers.length > 0 ? vocabularyPapers : vocabulary;
       const results = generateOffspring(parentA.embedding, parentB.embedding, {
         count,
         baseWeights: weights,
@@ -75,7 +77,7 @@ export default function LabPage({ ideas, vocabulary }: Props) {
       const now = new Date().toISOString();
       const offspringData = results.map((r) => ({
         ...r,
-        concepts: decodeConcepts(r.embedding, vocab),
+        concepts: decodeConcepts(r.embedding, selectedVocab),
       }));
 
       // Generate titles/descriptions via Flan-T5 (parallel)
@@ -210,6 +212,46 @@ export default function LabPage({ ideas, vocabulary }: Props) {
                 onChange={(e) => setCount(Math.max(1, Math.min(20, parseInt(e.target.value) || 1)))}
                 style={{ width: '80px', textAlign: 'center' }}
               />
+            </div>
+
+            <div style={{ minWidth: '140px' }}>
+              <div className="form-label" style={{ marginBottom: 'var(--spacing-xs)' }}>
+                vocabulary
+              </div>
+              <div style={{ display: 'flex', gap: '4px' }}>
+                <button
+                  style={{
+                    padding: '2px 8px',
+                    fontSize: '0.6875rem',
+                    fontFamily: 'inherit',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 'var(--radius)',
+                    cursor: 'pointer',
+                    background: vocabSource === 'dictionary' ? 'var(--color-ink)' : 'transparent',
+                    color: vocabSource === 'dictionary' ? 'var(--color-bg)' : 'var(--color-muted)',
+                  }}
+                  onClick={() => setVocabSource('dictionary')}
+                >
+                  dictionary
+                </button>
+                <button
+                  style={{
+                    padding: '2px 8px',
+                    fontSize: '0.6875rem',
+                    fontFamily: 'inherit',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 'var(--radius)',
+                    cursor: vocabularyPapers.length > 0 ? 'pointer' : 'not-allowed',
+                    background: vocabSource === 'papers' ? 'var(--color-ink)' : 'transparent',
+                    color: vocabSource === 'papers' ? 'var(--color-bg)' : 'var(--color-muted)',
+                    opacity: vocabularyPapers.length > 0 ? 1 : 0.4,
+                  }}
+                  onClick={() => { if (vocabularyPapers.length > 0) setVocabSource('papers'); }}
+                  title={vocabularyPapers.length === 0 ? 'Run plugin to enable' : `${vocabularyPapers.length} paper titles`}
+                >
+                  papers
+                </button>
+              </div>
             </div>
           </div>
 

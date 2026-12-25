@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '@nanostores/react';
 import { $allIdeas, initializeStore, isDraft, removeDraft } from '../../stores/ideas';
-import type { Idea } from '../../lib/schemas';
+import type { Connection, Idea } from '../../lib/schemas';
 import DnaFingerprint from './DnaFingerprint';
+import ConnectionManager from './ConnectionManager';
 
 interface Props {
   ideaId?: string;
   buildTimeIdeas: Idea[];
+  connections: Connection[];
 }
 
-export default function DraftIdeaDetail({ ideaId: propId, buildTimeIdeas }: Props) {
+export default function DraftIdeaDetail({ ideaId: propId, buildTimeIdeas, connections }: Props) {
   const allIdeas = useStore($allIdeas);
   const [initialized, setInitialized] = useState(false);
 
@@ -45,9 +47,10 @@ export default function DraftIdeaDetail({ ideaId: propId, buildTimeIdeas }: Prop
   }
 
   const draft = isDraft(idea.id);
+  const hasOriginal = buildTimeIdeas.some((item) => item.id === idea.id);
 
   const handleDelete = () => {
-    if (confirm('Delete this draft?')) {
+    if (confirm(hasOriginal ? 'Revert local changes to this idea?' : 'Delete this draft?')) {
       removeDraft(idea.id);
       window.location.href = '/';
     }
@@ -59,6 +62,7 @@ export default function DraftIdeaDetail({ ideaId: propId, buildTimeIdeas }: Prop
         <a href="/" className="btn btn--ghost" style={{ fontSize: '0.75rem' }}>
           &lt; back to library
         </a>
+        <a href={`/edit?id=${encodeURIComponent(idea.id)}`} className="btn btn--ghost">edit idea</a>
       </div>
 
       <div className="idea-detail-header">
@@ -114,6 +118,15 @@ export default function DraftIdeaDetail({ ideaId: propId, buildTimeIdeas }: Prop
         </div>
       )}
 
+      <div className="idea-detail-section">
+        <h3>Connections</h3>
+        <ConnectionManager
+          connections={connections}
+          currentIdeaId={idea.id}
+          ideaTitles={Object.fromEntries(allIdeas.map((item) => [item.id, item.title]))}
+        />
+      </div>
+
       {idea.geneticOrigin && (
         <GeneticOriginSection
           geneticOrigin={idea.geneticOrigin}
@@ -125,7 +138,7 @@ export default function DraftIdeaDetail({ ideaId: propId, buildTimeIdeas }: Prop
       {draft && (
         <div style={{ marginTop: 'var(--spacing-xl)', paddingTop: 'var(--spacing-lg)', borderTop: '1px solid var(--color-border)' }}>
           <button className="btn btn--sm btn--ghost" onClick={handleDelete} style={{ color: 'var(--color-muted)' }}>
-            delete draft
+            {hasOriginal ? 'revert local changes' : 'delete draft'}
           </button>
         </div>
       )}

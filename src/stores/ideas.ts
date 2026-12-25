@@ -10,10 +10,21 @@ export const $draftIdeas = atom<Idea[]>([]);
 // Merged view: build-time + drafts
 export const $allIdeas = computed(
   [$buildTimeIdeas, $draftIdeas],
-  (buildTime, drafts) => [...buildTime, ...drafts],
+  (buildTime, drafts) => [
+    ...new Map([...buildTime, ...drafts].map((idea) => [idea.id, idea])).values(),
+  ],
 );
 
 const DRAFTS_KEY = 'research-journal-drafts';
+
+export function saveLocalIdea(idea: Idea): void {
+  const existing = JSON.parse(localStorage.getItem(DRAFTS_KEY) ?? '[]') as Idea[];
+  const byId = new Map(existing.map((item) => [item.id, item]));
+  byId.set(idea.id, idea);
+  const saved = [...byId.values()];
+  localStorage.setItem(DRAFTS_KEY, JSON.stringify(saved));
+  $draftIdeas.set(saved);
+}
 
 /**
  * Initialize the store with build-time ideas and load drafts from localStorage.

@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AddEditIdeaForm from '../components/react/AddEditIdeaForm';
+import ideas from '../data/ideas.json';
+import type { Idea } from '../lib/schemas';
+---
+<BaseLayout title="Edit Idea ? Research Journal">
+  <div class="page-header">
+    <h1 class="page-title">&gt; edit idea_</h1>
+  </div>
+  <AddEditIdeaForm client:only="react" ideas={ideas as Idea[]} editing />
+</BaseLayout>

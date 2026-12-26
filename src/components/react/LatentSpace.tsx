@@ -1,3 +1,4 @@
+import { appPath } from '../../lib/routes';
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { useStore } from '@nanostores/react';
 import * as d3 from 'd3';
@@ -290,7 +291,7 @@ export default function LatentSpace({ ideas: buildTimeIdeas }: Props) {
       })
       .on('click', (event, d) => {
         const isDraft = d.id.startsWith('draft-');
-        window.location.href = isDraft ? `/draft?id=${d.id}` : `/idea/${d.id}`;
+        window.location.href = appPath(isDraft ? `/draft?id=${encodeURIComponent(d.id)}` : `/idea/${encodeURIComponent(d.id)}`);
       });
 
     // Glow effect for stars

@@ -1,7 +1,7 @@
 ---
+import { ideasData } from '../lib/library-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LatentSpace from '../components/react/LatentSpace';
-import ideasData from '../data/ideas.json';
 
 // Pass full embeddings — needed for projection
 const ideas = ideasData.map((idea: any) => ({

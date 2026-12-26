@@ -1,10 +1,10 @@
 ---
+import { appPath } from '../../lib/routes';
+import { ideasData, connectionsData } from '../../lib/library-data';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatusBadge from '../../components/astro/StatusBadge.astro';
 import DnaFingerprint from '../../components/react/DnaFingerprint';
 import ConnectionManager from '../../components/react/ConnectionManager';
-import ideasData from '../../data/ideas.json';
-import connectionsData from '../../data/connections.json';
 import type { Connection } from '../../lib/schemas';
 
 export function getStaticPaths() {
@@ -17,7 +17,7 @@ const { id } = Astro.params;
 const idea = ideasData.find((i: any) => i.id === id);
 
 if (!idea) {
-  return Astro.redirect('/');
+  return Astro.redirect(appPath('/'));
 }
 
 const connections = connectionsData as Connection[];
@@ -25,12 +25,14 @@ const ideaTitles: Record<string, string> = {};
 ideasData.forEach((i: any) => { ideaTitles[i.id] = i.title; });
 ---
 <BaseLayout title={`${idea.title} — Research Journal`}>
-  <div class="idea-detail">
+  <div class="idea-detail" data-original-idea={idea.id}>
     <div style="margin-bottom: var(--spacing-lg);">
-      <a href="/" class="btn btn--ghost" style="font-size: 0.75rem;">
+      <a href={appPath('/')} class="btn btn--ghost" style="font-size: 0.75rem;">
         &lt; back to library
       </a>
     </div>
+
+    <a href={appPath(`/edit?id=${encodeURIComponent(idea.id)}`)} class="btn btn--ghost">edit idea</a>
 
     <div class="idea-detail-header">
       <div class="idea-detail-dna">
@@ -94,9 +96,20 @@ ideasData.forEach((i: any) => { ideaTitles[i.id] = i.title; });
     </div>
 
     <div style="margin-top: var(--spacing-xl); padding-top: var(--spacing-lg); border-top: 1px solid var(--color-border);">
-      <a href="/" class="btn btn--ghost" style="font-size: 0.8125rem;">
+      <a href={appPath('/')} class="btn btn--ghost" style="font-size: 0.8125rem;">
         &lt; back to library
       </a>
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  import { isDraft, loadDrafts } from '../../stores/ideas';
+  import { appPath } from '../../lib/routes';
+
+  const id = document.querySelector<HTMLElement>('[data-original-idea]')?.dataset.originalIdea;
+  if (id) {
+    loadDrafts();
+    if (isDraft(id)) window.location.replace(appPath(`/draft?id=${encodeURIComponent(id)}`));
+  }
+</script>

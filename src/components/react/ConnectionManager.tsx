@@ -1,3 +1,4 @@
+import { appPath } from '../../lib/routes';
 import type { Connection } from '../../lib/schemas';
 
 interface Props {
@@ -30,7 +31,7 @@ export default function ConnectionManager({ connections, currentIdeaId, ideaTitl
           <li key={conn.id} className="connection-item">
             <span className="connection-label">{conn.label}</span>
             <span>{direction}</span>
-            <a href={`/idea/${linkedId}`} className="connection-target">
+            <a href={appPath(`/idea/${encodeURIComponent(linkedId)}`)} className="connection-target">
               {ideaTitles[linkedId] || linkedId}
             </a>
           </li>

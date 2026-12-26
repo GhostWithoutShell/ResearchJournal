@@ -1,12 +1,14 @@
-import { useEffect, useMemo } from 'react';
+import { appPath } from '../../lib/routes';
+import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { useStore } from '@nanostores/react';
 import {
-  $buildTimeIdeas,
   $draftIdeas,
   $allIdeas,
   initializeStore,
   isDraft,
   exportAll,
+  importIdeas,
+  parseIdeaBackup,
 } from '../../stores/ideas';
 import {
   $statusFilter,
@@ -34,6 +36,7 @@ interface IdeaLight {
   tags: string[];
   createdAt: string;
   updatedAt: string;
+  geneticOrigin?: Idea['geneticOrigin'];
 }
 
 const STATUS_ORDER: Record<string, number> = {
@@ -60,6 +63,12 @@ export default function IdeaLibrary({ ideas, embeddings }: Props) {
   const sortMode = useStore($sortMode);
   const searchQuery = useStore($searchQuery);
   const drafts = useStore($draftIdeas);
+  const [ready, setReady] = useState(false);
+  const [backup, setBackup] = useState<Idea[] | null>(null);
+  const [restoreSampleEdits, setRestoreSampleEdits] = useState(false);
+  const [importError, setImportError] = useState('');
+  const [importNotice, setImportNotice] = useState('');
+  const [preview, setPreview] = useState<ReturnType<typeof importIdeas> | null>(null);
 
   useEffect(() => {
     // Reconstruct full ideas with embeddings for build-time ideas
@@ -68,6 +77,7 @@ export default function IdeaLibrary({ ideas, embeddings }: Props) {
       embedding: embeddings[idea.id] || Array(384).fill(0),
     }));
     initializeStore(fullIdeas);
+    setReady(true);
   }, [ideas, embeddings]);
 
   // Collect all tags
@@ -135,6 +145,51 @@ export default function IdeaLibrary({ ideas, embeddings }: Props) {
     { value: 'status', label: 'by status' },
   ];
 
+  const describeImport = ({ added, restored, skipped }: ReturnType<typeof importIdeas>) =>
+    `${added} new, ${restored} sample edits, ${skipped} skipped`;
+
+  const handleBackupFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    event.target.value = '';
+    setBackup(null);
+    setPreview(null);
+    setImportError('');
+    setImportNotice('');
+    setRestoreSampleEdits(false);
+    try {
+      const ideas = parseIdeaBackup(await file.text());
+      setPreview(importIdeas(ideas, false));
+      setBackup(ideas);
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : 'Could not read the backup.');
+    }
+  };
+
+  const handleRestoreOption = (enabled: boolean) => {
+    if (!backup) return;
+    try {
+      setPreview(importIdeas(backup, enabled));
+      setRestoreSampleEdits(enabled);
+      setImportError('');
+    } catch {
+      setImportError('Could not read the local library.');
+    }
+  };
+
+  const handleImport = () => {
+    if (!backup) return;
+    try {
+      const result = importIdeas(backup, restoreSampleEdits, true);
+      setImportNotice(`Import complete: ${describeImport(result)}.`);
+      setImportError('');
+      setPreview(null);
+      setBackup(null);
+    } catch {
+      setImportError('Could not save the backup. Your existing ideas were kept.');
+    }
+  };
+
   const handleExport = () => {
     const json = exportAll();
     const blob = new Blob([json], { type: 'application/json' });
@@ -156,13 +211,43 @@ export default function IdeaLibrary({ ideas, embeddings }: Props) {
               {allIdeas.length} ideas tracked / {drafts.length} drafts
             </p>
           </div>
-          {drafts.length > 0 && (
-            <button className="btn btn--primary" onClick={handleExport} style={{ fontSize: '0.75rem' }}>
-              &gt; export json
-            </button>
+          {ready && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-sm)' }}>
+              <button className="btn btn--ghost" onClick={handleExport} type="button">
+                export JSON
+              </button>
+              <label className="btn btn--ghost">
+                import JSON
+                <input type="file" accept=".json,application/json" aria-label="import JSON"
+                  onChange={handleBackupFile} style={{ maxWidth: '12rem' }} />
+              </label>
+            </div>
           )}
         </div>
       </div>
+
+      {importError && <p role="alert">{importError}</p>}
+      {importNotice && <p role="status">{importNotice}</p>}
+      {preview && (
+        <section aria-label="Import preview" style={{ marginBottom: 'var(--spacing-lg)' }}>
+          <p>{describeImport(preview)}</p>
+          <label>
+            <input type="checkbox" checked={restoreSampleEdits}
+              onChange={(event) => handleRestoreOption(event.target.checked)} />
+            Restore newer edits to sample ideas without replacing local ideas
+          </label>
+          <div style={{ display: 'flex', gap: 'var(--spacing-sm)', marginTop: 'var(--spacing-sm)' }}>
+            <button type="button" className="btn btn--primary" onClick={handleImport}
+              disabled={preview.added + preview.restored === 0}>
+              confirm import
+            </button>
+            <button type="button" className="btn btn--ghost"
+              onClick={() => { setBackup(null); setPreview(null); setImportError(''); }}>
+              cancel import
+            </button>
+          </div>
+        </section>
+      )}
 
       <div className="filters-bar">
         <div className="filter-group">
@@ -241,8 +326,8 @@ export default function IdeaLibrary({ ideas, embeddings }: Props) {
           {filteredIdeas.map((idea) => {
             const draft = isDraft(idea.id);
             const href = draft
-              ? `/draft?id=${encodeURIComponent(idea.id)}`
-              : `/idea/${idea.id}`;
+              ? appPath(`/draft?id=${encodeURIComponent(idea.id)}`)
+              : appPath(`/idea/${encodeURIComponent(idea.id)}`);
 
             return (
               <article key={idea.id} className="card">

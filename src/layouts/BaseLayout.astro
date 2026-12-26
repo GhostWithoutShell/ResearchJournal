@@ -1,4 +1,5 @@
 ---
+import { appPath } from '../lib/routes';
 import Header from '../components/astro/Header.astro';
 import '../styles/global.css';
 import '../styles/journal.css';
@@ -15,7 +16,7 @@ const { title = 'Research Journal' } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Personal idea library — research journal for tracking, visualizing, and connecting ideas." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={appPath('/favicon.svg')} />
     <title>{title}</title>
   </head>
   <body>

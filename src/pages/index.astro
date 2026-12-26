@@ -1,7 +1,8 @@
 ---
+import { appPath } from '../lib/routes';
+import { ideasData, isPublicDemo } from '../lib/library-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IdeaLibrary from '../components/react/IdeaLibrary';
-import ideasData from '../data/ideas.json';
 
 // Split: light data for props, embeddings separate
 const ideasLight = ideasData.map(({ embedding, ...rest }: any) => rest);
@@ -11,5 +12,12 @@ ideasData.forEach((idea: any) => {
 });
 ---
 <BaseLayout title="Research Journal — Library">
+  {isPublicDemo && (
+    <p style="margin-bottom: var(--spacing-lg);">
+      <a class="btn btn--primary" href={appPath(`/lab?parentA=${ideasLight[0].id}&parentB=${ideasLight[1].id}`)}>
+        Try breeding two sample ideas
+      </a>
+    </p>
+  )}
   <IdeaLibrary client:load ideas={ideasLight} embeddings={embeddings} />
 </BaseLayout>

@@ -1,5 +1,7 @@
 ---
-const currentPath = Astro.url.pathname;
+import { appPath } from '../../lib/routes';
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
 
 const navLinks = [
   { href: '/', label: 'library' },
@@ -7,18 +9,18 @@ const navLinks = [
   { href: '/lab', label: 'lab' },
   { href: '/graph', label: 'graph' },
   { href: '/latent-space', label: 'latent space' },
-];
+] as const;
 ---
 <header class="site-header">
   <div class="container header-inner">
-    <a href="/" class="header-title">
+    <a href={appPath('/')} class="header-title">
       <span class="header-prompt">&gt;</span> RESEARCH JOURNAL<span class="header-cursor">_</span>
     </a>
     <nav class="header-nav">
       {navLinks.map((link) => (
         <a
-          href={link.href}
-          class:list={['header-link', { active: currentPath === link.href || (link.href !== '/' && currentPath.startsWith(link.href)) }]}
+          href={appPath(link.href)}
+          class:list={['header-link', { active: currentPath === appPath(link.href).replace(/\/$/, '') || (link.href !== '/' && currentPath.startsWith(`${appPath(link.href)}/`)) }]}
         >
           [{link.label}]
         </a>

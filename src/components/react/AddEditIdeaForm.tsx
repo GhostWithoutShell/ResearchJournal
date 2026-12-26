@@ -1,3 +1,4 @@
+import { appPath } from '../../lib/routes';
 import { useEffect, useState } from 'react';
 import { $allIdeas, initializeStore, saveLocalIdea } from '../../stores/ideas';
 import { generateEmbedding } from '../../lib/embeddings';
@@ -17,7 +18,7 @@ function EditIdeaLoader({ ideas }: { ideas: Idea[] }) {
   }, [ideas]);
 
   if (idea === undefined) return <p>Loading idea?</p>;
-  if (idea === null) return <p>Idea not found. <a href="/">Back to library</a></p>;
+  if (idea === null) return <p>Idea not found. <a href={appPath('/')}>Back to library</a></p>;
   return <IdeaForm initial={idea} />;
 }
 
@@ -63,7 +64,7 @@ function IdeaForm({ initial }: { initial?: Idea }) {
         updatedAt: now,
         embedding,
       });
-      window.location.assign(`/draft?id=${encodeURIComponent(id)}`);
+      window.location.assign(appPath(`/draft?id=${encodeURIComponent(id)}`));
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Unable to save this idea.');
     } finally {
@@ -151,7 +152,7 @@ function IdeaForm({ initial }: { initial?: Idea }) {
         <button type="submit" className="btn btn--primary" disabled={submitting}>
           {submitting ? 'saving...' : initial ? '> save changes' : '> save draft'}
         </button>
-        <a href={initial ? `/draft?id=${encodeURIComponent(initial.id)}` : "/"} className="btn">
+        <a href={appPath(initial ? `/draft?id=${encodeURIComponent(initial.id)}` : '/')} className="btn">
           cancel
         </a>
       </div>

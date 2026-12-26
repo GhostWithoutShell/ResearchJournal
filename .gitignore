@@ -29,3 +29,6 @@ test-results/
 # Logs
 npm-debug.log*
 .worktrees/
+
+# Generated public demo ideas
+src/data/demo-ideas.generated.json

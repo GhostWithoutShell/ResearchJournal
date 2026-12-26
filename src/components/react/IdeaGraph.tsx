@@ -1,3 +1,4 @@
+import { appPath } from '../../lib/routes';
 import { useRef, useEffect, useState } from 'react';
 import type { Idea, Connection } from '../../lib/schemas';
 import { loadConnections } from '../../stores/lab';
@@ -185,12 +186,12 @@ export default function IdeaGraph({ ideas, connections, buildTimeIds }: Props) {
             if (!breedParentARef.current) {
               setBreedParentA(d.id);
             } else if (d.id !== breedParentARef.current) {
-              window.location.href = `/lab?parentA=${breedParentARef.current}&parentB=${d.id}`;
+              window.location.href = appPath(`/lab?parentA=${encodeURIComponent(breedParentARef.current)}&parentB=${encodeURIComponent(d.id)}`);
             }
             return;
           }
           if (staticIds.has(d.id)) {
-            window.location.href = `/idea/${d.id}`;
+            window.location.href = appPath(`/idea/${encodeURIComponent(d.id)}`);
           }
         });
 

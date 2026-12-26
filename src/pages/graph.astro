@@ -1,8 +1,7 @@
 ---
+import { ideasData, connectionsData } from '../lib/library-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IdeaGraph from '../components/react/IdeaGraph';
-import ideasData from '../data/ideas.json';
-import connectionsData from '../data/connections.json';
 import type { Connection } from '../lib/schemas';
 
 // Strip embeddings for graph — only need id, title, status

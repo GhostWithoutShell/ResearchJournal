@@ -1,3 +1,4 @@
+import { appPath } from '../../lib/routes';
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { useStore } from '@nanostores/react';
 import {
@@ -325,8 +326,8 @@ export default function IdeaLibrary({ ideas, embeddings }: Props) {
           {filteredIdeas.map((idea) => {
             const draft = isDraft(idea.id);
             const href = draft
-              ? `/draft?id=${encodeURIComponent(idea.id)}`
-              : `/idea/${idea.id}`;
+              ? appPath(`/draft?id=${encodeURIComponent(idea.id)}`)
+              : appPath(`/idea/${encodeURIComponent(idea.id)}`);
 
             return (
               <article key={idea.id} className="card">

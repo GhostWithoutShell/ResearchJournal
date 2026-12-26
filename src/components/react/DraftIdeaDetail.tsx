@@ -1,3 +1,4 @@
+import { appPath } from '../../lib/routes';
 import { useEffect, useState } from 'react';
 import { useStore } from '@nanostores/react';
 import { $allIdeas, initializeStore, isDraft, removeDraft } from '../../stores/ideas';
@@ -39,7 +40,7 @@ export default function DraftIdeaDetail({ ideaId: propId, buildTimeIdeas, connec
     return (
       <div style={{ textAlign: 'center', padding: 'var(--spacing-2xl)', color: 'var(--color-muted)' }}>
         <p>Idea not found.</p>
-        <a href="/" className="btn btn--ghost" style={{ marginTop: 'var(--spacing-md)', display: 'inline-block' }}>
+        <a href={appPath('/')} className="btn btn--ghost" style={{ marginTop: 'var(--spacing-md)', display: 'inline-block' }}>
           &lt; back to library
         </a>
       </div>
@@ -52,17 +53,17 @@ export default function DraftIdeaDetail({ ideaId: propId, buildTimeIdeas, connec
   const handleDelete = () => {
     if (confirm(hasOriginal ? 'Revert local changes to this idea?' : 'Delete this draft?')) {
       removeDraft(idea.id);
-      window.location.href = '/';
+      window.location.href = appPath('/');
     }
   };
 
   return (
     <div className="idea-detail">
       <div style={{ marginBottom: 'var(--spacing-lg)' }}>
-        <a href="/" className="btn btn--ghost" style={{ fontSize: '0.75rem' }}>
+        <a href={appPath('/')} className="btn btn--ghost" style={{ fontSize: '0.75rem' }}>
           &lt; back to library
         </a>
-        <a href={`/edit?id=${encodeURIComponent(idea.id)}`} className="btn btn--ghost">edit idea</a>
+        <a href={appPath(`/edit?id=${encodeURIComponent(idea.id)}`)} className="btn btn--ghost">edit idea</a>
       </div>
 
       <div className="idea-detail-header">
@@ -144,7 +145,7 @@ export default function DraftIdeaDetail({ ideaId: propId, buildTimeIdeas, connec
       )}
 
       <div style={{ marginTop: 'var(--spacing-xl)', paddingTop: 'var(--spacing-lg)', borderTop: '1px solid var(--color-border)' }}>
-        <a href="/" className="btn btn--ghost" style={{ fontSize: '0.8125rem' }}>
+        <a href={appPath('/')} className="btn btn--ghost" style={{ fontSize: '0.8125rem' }}>
           &lt; back to library
         </a>
       </div>
@@ -207,7 +208,7 @@ function ParentCard({
   idea?: Idea;
   parentId: string;
 }) {
-  const href = idea ? (isDraft(idea.id) ? `/draft?id=${idea.id}` : `/idea/${idea.id}`) : undefined;
+  const href = idea ? appPath(isDraft(idea.id) ? `/draft?id=${encodeURIComponent(idea.id)}` : `/idea/${encodeURIComponent(idea.id)}`) : undefined;
 
   return (
     <div className="genetic-origin-parent">

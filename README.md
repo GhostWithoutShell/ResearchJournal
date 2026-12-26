@@ -26,6 +26,12 @@ npm run build
 npm run preview
 ```
 
+## Public demo build
+
+`npm run build:demo` generates embeddings for three fictional English samples and builds a static site for the `/ResearchJournal/` path. It uses only those examples and the English dictionary terms in the public lab. The first run needs internet access to fetch the embedding model.
+
+The **Publish ResearchJournal demo** workflow runs manually. It builds and checks the sample-only site before uploading it to GitHub Pages.
+
 ## Your ideas and backups
 
 - New ideas and edits are stored in the browser on the current site. They are not synced across browsers or devices.

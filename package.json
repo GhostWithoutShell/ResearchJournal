@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:demo": "node scripts/build-demo.mjs",
     "preview": "astro preview",
     "test:e2e": "npx playwright test"
   },

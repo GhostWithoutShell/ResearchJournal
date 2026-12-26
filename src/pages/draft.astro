@@ -1,8 +1,7 @@
 ---
+import { ideasData, connectionsData } from '../lib/library-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DraftIdeaDetail from '../components/react/DraftIdeaDetail';
-import ideasData from '../data/ideas.json';
-import connectionsData from '../data/connections.json';
 import type { Connection, Idea } from '../lib/schemas';
 
 const ideas = ideasData as Idea[];
